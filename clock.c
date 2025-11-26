@@ -11,47 +11,13 @@
 // =============================================================================
 // Libraries
 // =============================================================================
-#ifndef F_CPU
-#define F_CPU 9600000UL
-#endif
+#include "headers/globals.h"
 
 #include <avr/io.h>
 #include <util/delay.h>
 
-#include "globals.c"
-#include "libs/lcd.c"
-// =============================================================================
-
-// =============================================================================
-// Prototypes
-// =============================================================================
-void setup();
-void loop();
-// =============================================================================
-
-// =============================================================================
-// Functions
-// =============================================================================
-void setup()
-{
-    lcd_init();
-    // rtc_init();
-}
-
-void loop()
-{
-    // Splash screen
-    lcd_set_cursor(0, 0);
-    lcd_print("    RTC Clock   ");
-    lcd_set_cursor(0, 1);
-    lcd_print("      V1.0      ");
-    _delay_ms(5000);
-    lcd_clear();
-
-    // Fetch time
-    while (1)
-        ;
-}
+#include "headers/lcd.h"
+#include "headers/rtc.h"
 // =============================================================================
 
 // =============================================================================
@@ -59,11 +25,40 @@ void loop()
 // =============================================================================
 int main()
 {
-    setup();
+    lcd_init();
+    rtc_init();
 
-    while (1)
+    // Splash screen
+    lcd_set_cursor(0, 0);
+    lcd_print("    RTC Clock   ");
+    _delay_ms(2000);
+    lcd_clear();
+    
+    // set hour to computer time
+    rtc_set_time(14, 21, 0); // Set initial time to 14:21:00
+
+    // Fetch time
+    for (;;)
     {
-        loop();
+        uint8_t h, m, s;
+        rtc_get_time(&h, &m, &s);
+
+        // Display time using a single small buffer to reduce flash/code size
+        char buf[9];
+        buf[2] = ':';
+        buf[5] = ':';
+        buf[8] = '\0';
+        buf[0] = '0' + (h / 10);
+        buf[1] = '0' + (h % 10);
+        buf[3] = '0' + (m / 10);
+        buf[4] = '0' + (m % 10);
+        buf[6] = '0' + (s / 10);
+        buf[7] = '0' + (s % 10);
+
+        lcd_set_cursor(0, 0);
+        lcd_print("Time: ");
+        lcd_print(buf);
+        _delay_ms(1000);
     }
 }
 // =============================================================================
